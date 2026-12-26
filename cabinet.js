@@ -105,7 +105,7 @@ export function cabinet(el, names, fields, open, file) {
       az = Math.max(-1.3, Math.min(1.5, az - dx * .008)); elev = Math.max(.1, Math.min(1.1, elev + dy * .006));
     }
     const h = hit(e); hot = picked ? null : h; hotFile = picked ? h?.g : null;
-    cv.style.cursor = h ? "pointer" : picked ? "" : "grab"; cv.title = h ? h.file || "Open " + h.name : "";
+    cv.style.cursor = h ? "pointer" : picked ? "" : "grab"; cv.title = h ? h.file || "" : "";
   };
   cv.onpointercancel = () => down = null;
   cv.onpointerleave = () => { down = null; hot = hotFile = null; };

@@ -52,9 +52,8 @@ header nav a[aria-current]{box-shadow:inset 0 -3px var(--ink);font-weight:700;te
 .home h1,.home main>p{position:relative;z-index:1}
 .home h1,.home main>p{text-shadow:0 0 6px var(--cream),0 0 12px var(--cream),0 0 18px var(--cream)}
 .desk{position:relative;flex:1;min-height:0;border:1.5px solid var(--ink);background:var(--sand) linear-gradient(color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px) 0 0/30px 30px;background-image:linear-gradient(color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px);box-shadow:0 0 0 6px color-mix(in srgb,var(--cream) 80%,transparent),0 20px 50px color-mix(in srgb,var(--ink) 20%,transparent)}
-#scene{position:absolute;inset:0 0 1.8rem}#scene canvas{display:block}
+#scene{position:absolute;inset:0}#scene canvas{display:block}
 #shut{position:absolute;z-index:2;top:.7rem;left:.7rem;background:var(--manila);border:1.5px solid var(--ink);padding:0 1rem}
-.hint{position:absolute;bottom:.5rem;left:0;right:0;margin:0;pointer-events:none;font-size:.85rem;color:var(--soft)}
 /* Drawer buttons: hidden until reached by keyboard, or if 3D cannot load */
 .pick{position:absolute;opacity:0;pointer-events:none;left:0;right:0;bottom:2.4rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;max-height:60%;overflow:auto}
 .pick:focus-within,.pick.on{opacity:1;pointer-events:auto}
@@ -68,7 +67,6 @@ header nav a[aria-current]{box-shadow:inset 0 -3px var(--ink);font-weight:700;te
   .desk.open #scene{position:relative;inset:auto;flex:0 0 24%;min-height:0;overflow:hidden}
   .desk.open .pick{position:static;flex:1;min-height:0;max-height:none;overflow:auto;opacity:1;pointer-events:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));align-content:start;gap:.4rem;padding:.5rem}
   .desk.open .pick a{justify-content:center;text-align:center;line-height:1.25;background:var(--manila);font-size:.85rem;padding:.2rem .4rem}
-  .desk.open .hint{display:none}
 }
 @media(max-height:700px) and (max-width:700px),(max-height:520px){.desk.open #scene{display:none}}
 
@@ -255,13 +253,12 @@ main.onchange=e=>{const t=e.target,p=saved.find(x=>x.id===(t.dataset.box||t.data
 function show(i){
   const desk=main.querySelector(".desk"),pick=desk.querySelector(".pick"),held=pick.contains(document.activeElement);
   drawer=i;pull(i);$("shut").hidden=i<0;desk.classList.toggle("open",i>=0);
-  $("hint").textContent=i<0?"Choose a drawer":"Choose a file";
   $("shut").textContent=i<0?"":"✕ Close "+NAMES[i];
   $("fields").innerHTML=i<0?"":D[NAMES[i]].map(n=>`<a href="#c/${encodeURIComponent(n)}">${n}</a>`).join("");
   if(held&&i>=0)$("fields").querySelector("a").focus();
 }
 function home(){
-  main.innerHTML=`<h1>THE STRANGE INDEX</h1><p>An archive of things humanity has tried to understand.</p><div class="desk"><div id="scene"></div><button id="shut" hidden></button><p class="hint" id="hint" aria-live="polite"></p><div class="pick">${NAMES.map((n,i)=>`<button data-d="${i}">Open ${n}</button>`).join("")}<span id="fields" style="display:contents"></span></div></div>`;
+  main.innerHTML=`<h1>THE STRANGE INDEX</h1><p>An archive of things humanity has tried to understand.</p><div class="desk"><div id="scene"></div><button id="shut" hidden></button><div class="pick">${NAMES.map((n,i)=>`<button data-d="${i}">Open ${n}</button>`).join("")}<span id="fields" style="display:contents"></span></div></div>`;
   main.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>show(+b.dataset.d));
   $("shut").onclick=()=>show(-1);
   if(stage){$("scene").replaceWith(stage);show(drawer);return}
