@@ -1,0 +1,291 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>The Strange Index</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111111;--cream:#f3ead4;--sand:#eadfc6;--sage:#a9ab94;--manila:#ecd590;--red:#b3261e;--teal:#3f8f85;--deep:#173532;--soft:color-mix(in srgb,var(--ink) 68%,var(--cream))}
+*{box-sizing:border-box}
+html{background:var(--cream)}
+body{margin:0;color:var(--ink);font:15px/1.6 "Courier Prime",monospace}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+button,select,input:not([type=checkbox]){min-height:2.75rem}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-weight:700}
+
+/* Scan lightbox behind everything */
+#bed{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--cream);pointer-events:none}
+#bed>*{position:absolute;mix-blend-mode:multiply}
+#bed canvas{inset:0;width:100%;height:100%}
+#bed .spine{width:34rem;right:11vw;top:-9vh;opacity:.1;rotate:9deg}
+#bed .gel{width:18rem;left:14vw;top:0;opacity:.14}
+#bed .film{opacity:.42;border:5px solid var(--cream)}
+#bed .fh{width:min(12.5rem,27vw);left:.6vw;top:12vh;rotate:-7deg}
+#bed .ff{width:min(12rem,25vw);right:-.6vw;bottom:5vh;rotate:8deg}
+#bed .diffraction{width:min(12.5rem,30vw);right:2.4vw;top:10vh;opacity:.36;rotate:-13deg}
+#bed .retina{width:min(12rem,28vw);left:1.8vw;top:49vh;opacity:.36}
+#bed .teeth{width:min(20rem,42vw);right:-3.5vw;top:39vh;opacity:.36;rotate:-9deg}
+#bed .sonar{width:min(18rem,44vw);left:-3vw;bottom:-3vh;opacity:.34;rotate:11deg}
+#bed .brain{width:14rem;left:24vw;bottom:-10vh;opacity:.25}
+#bed .hand{width:17rem;right:19vw;bottom:-15vh;opacity:.18;rotate:-22deg}
+#bed .flower{width:17rem;left:33vw;top:-15vh;opacity:.16;rotate:31deg}
+#bed i{position:absolute;width:4.5rem;height:1.3rem;background:var(--manila);opacity:.45}
+#bed .t1{left:3.2vw;top:calc(12vh - .7rem);rotate:-19deg}
+#bed .t2{right:min(9vw,8rem);bottom:calc(5vh + min(16.6rem,35vw));rotate:27deg}
+
+/* One header on every page */
+header{display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap;padding:.5rem clamp(.8rem,3vw,1.5rem);background:color-mix(in srgb,var(--cream) 95%,transparent);border-bottom:1px solid var(--ink)}
+.brand{font-weight:700;text-decoration:underline;white-space:nowrap;display:flex;align-items:center;min-height:2.75rem}
+header nav{display:flex;gap:.25rem;margin-left:auto}
+header nav a,.cta{display:flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .8rem;text-decoration:none;white-space:nowrap}
+header nav a{text-decoration:underline}header nav a:hover{text-decoration-thickness:2px}
+header nav a[aria-current]{box-shadow:inset 0 -3px var(--ink);font-weight:700;text-decoration:none}
+.cta{background:var(--ink);color:var(--cream);font-weight:700;border:2px solid var(--ink)}
+.cta:hover{background:var(--deep)}.cta[aria-current]{background:var(--cream);color:var(--ink)}
+
+/* Home: exactly one screen */
+.home{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.home main{flex:1;min-height:0;width:100%;max-width:64rem;margin:auto;display:flex;flex-direction:column;padding:.5rem clamp(.6rem,2vw,1.5rem) clamp(.6rem,2vw,1.2rem);text-align:center}
+.home h1{align-self:center;margin:0 0 .15rem;padding:0 .4em;border-block:3px double var(--ink);font-size:clamp(1.45rem,5vw,3rem);letter-spacing:.06em;line-height:1.5}
+.home main>p{margin:0 0 .5rem}
+.home .brand{visibility:hidden} /* the title is right below */
+.home h1,.home main>p{position:relative;z-index:1}
+.home h1,.home main>p{text-shadow:0 0 6px var(--cream),0 0 12px var(--cream),0 0 18px var(--cream)}
+.desk{position:relative;flex:1;min-height:0;border:1.5px solid var(--ink);background:var(--sand) linear-gradient(color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px) 0 0/30px 30px;background-image:linear-gradient(color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--teal) 9%,transparent) 1px,transparent 1px);box-shadow:0 0 0 6px color-mix(in srgb,var(--cream) 80%,transparent),0 20px 50px color-mix(in srgb,var(--ink) 20%,transparent)}
+#scene{position:absolute;inset:0 0 1.8rem}#scene canvas{display:block}
+#shut{position:absolute;z-index:2;top:.7rem;left:.7rem;background:var(--manila);border:1.5px solid var(--ink);padding:0 1rem}
+.hint{position:absolute;bottom:.5rem;left:0;right:0;margin:0;pointer-events:none;font-size:.85rem;color:var(--soft)}
+/* Drawer buttons: hidden until reached by keyboard, or if 3D cannot load */
+.pick{position:absolute;opacity:0;pointer-events:none;left:0;right:0;bottom:2.4rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;max-height:60%;overflow:auto}
+.pick:focus-within,.pick.on{opacity:1;pointer-events:auto}
+.desk.open [data-d]{display:none}
+.pick button,.pick a{background:var(--cream);border:1.5px solid var(--ink);padding:0 .8rem;min-height:2.75rem;display:flex;align-items:center;text-decoration:none}
+
+/* Small screens: 3D file tabs are too small to read or tap, so an open drawer lists its files */
+@media(max-width:700px),(max-height:520px){
+  .desk.open{display:flex;flex-direction:column}
+  .desk.open #shut{position:static;flex:none;margin:.5rem .5rem 0}
+  .desk.open #scene{position:relative;inset:auto;flex:0 0 24%;min-height:0;overflow:hidden}
+  .desk.open .pick{position:static;flex:1;min-height:0;max-height:none;overflow:auto;opacity:1;pointer-events:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));align-content:start;gap:.4rem;padding:.5rem}
+  .desk.open .pick a{justify-content:center;text-align:center;line-height:1.25;background:var(--manila);font-size:.85rem;padding:.2rem .4rem}
+  .desk.open .hint{display:none}
+}
+@media(max-height:700px) and (max-width:700px),(max-height:520px){.desk.open #scene{display:none}}
+
+/* Internal pages */
+body:not(.home) main{max-width:54rem;margin:auto;min-height:calc(100vh - 4rem);padding:1rem clamp(.9rem,3vw,2rem) 3rem;background:color-mix(in srgb,var(--cream) 95%,transparent);border-inline:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
+body:not(.home) .map-page{max-width:68rem!important}
+h2{font-size:clamp(1.15rem,3vw,1.5rem);margin:.4rem 0 1rem;line-height:1.4}
+h3{display:table;font-size:1rem;margin:1.8rem 0 .7rem;padding:0 .6rem;background:var(--ink);color:var(--cream)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;column-gap:.5rem;font-size:.85rem;color:var(--soft)}
+.crumbs a{display:inline-flex;align-items:center;min-height:2.75rem;background:none;border:0;text-decoration:underline;color:inherit}
+.tags,.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.tags a{display:flex;align-items:center;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--ink);background:var(--cream);text-decoration:none}
+.tags a[aria-current]{background:var(--ink);color:var(--cream)}
+.bar input,.bar select,#find{background:var(--cream);border:1px solid var(--ink);padding:0 .6rem;border-radius:0}
+.bar select{flex:1 1 11rem}.bar input{flex:1;min-width:10rem}#find{width:100%}
+.back,.sum{border:1.5px solid var(--ink);background:var(--cream);padding:0 1rem}
+.sum{font-weight:700}.sum:hover,.back:hover{background:var(--ink);color:var(--cream)}.sum:disabled{opacity:.5}
+.list{list-style:none;padding:0;margin:0}.list>li{margin-bottom:.8rem}
+.paper{position:relative;background:var(--cream);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);padding:1rem 1.2rem}
+.list .paper:hover{border-color:var(--ink);box-shadow:4px 4px 0 color-mix(in srgb,var(--teal) 33%,transparent)}
+.paper h2,.paper h4{margin:0 0 .3rem;line-height:1.4}.paper h4{font-size:1.05rem}
+.paper p{margin:.4rem 0;max-width:72ch}
+/* the whole card opens the paper; its own controls sit above that */
+.list h4 a:after{content:"";position:absolute;inset:0}
+.list .acts,.list .out:not(:empty){position:relative;z-index:1}
+.meta{color:var(--soft);font-size:.85rem}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0 0}
+.acts>a{display:inline-flex;align-items:center;min-height:2.75rem}
+.filed{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:.4rem}.filed input[type=text]{flex:1;min-width:10rem;background:none;border:0;border-bottom:1px dashed var(--ink)}
+.filed label{display:flex;gap:.4rem;align-items:center;min-height:2.75rem}
+.prose{font:1.05rem/1.75 Georgia,serif;max-width:40rem}.out h4{margin:1rem 0 0}
+summary{min-height:2.75rem;display:flex;align-items:center}
+
+/* Web map */
+.map{position:relative;background:var(--deep);color:var(--cream);border:1px solid var(--ink)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}.map a,.map span{position:absolute;translate:-50% -50%;white-space:nowrap;text-decoration:none;font-size:.75rem;background:var(--deep);border:1px solid color-mix(in srgb,var(--manila) 40%,transparent);padding:.3rem .55rem}
+.map span{font-weight:700;background:var(--cream);color:var(--ink);padding:.5rem .7rem}
+.map a small{color:var(--sage);margin-right:.4rem}.map a:hover,.map a:focus-visible{background:var(--manila);color:var(--ink)}.map a:hover small,.map a:focus-visible small{color:var(--ink)}
+.map .lit{stroke:var(--red);stroke-width:1.5}
+
+footer{background:var(--deep);color:var(--cream);padding:3rem clamp(1rem,4vw,2rem) 2rem}
+footer b{display:block;font-size:clamp(1.7rem,8vw,6rem);line-height:1.2;border-bottom:1px solid}
+footer a{display:inline-flex;align-items:center;min-height:2.75rem;margin-right:1.4rem}footer p{margin:.6rem 0}
+
+@media(max-width:700px){
+  header{gap:0;padding-block:.3rem}.brand{font-size:.72rem;letter-spacing:.04em}
+  .cta{margin-left:auto;font-size:.8rem;padding:0 .6rem}
+  header nav{order:3;width:100%;margin:0;justify-content:space-between}header nav a{padding:0 .4rem;font-size:.85rem}
+  #bed .film{opacity:.2}
+  .tags{gap:.25rem}.tags a{flex:1 0 auto;justify-content:center;padding:0 .4rem;font-size:.8rem}
+  .bar select{flex-basis:8rem;min-width:0}
+  .map a{display:flex;align-items:center;min-height:2.75rem}
+  .home main>p{font-size:.8rem}
+  .map a{font-size:.66rem;padding:.35rem;white-space:normal;width:44%;line-height:1.3}.map span{font-size:.66rem}
+  .home main{background:color-mix(in srgb,var(--cream) 88%,transparent)}
+  #bed .teeth,#bed .brain,#bed .hand,#bed i{display:none}
+}
+@media(max-height:520px){
+  header{padding-block:.15rem;flex-wrap:nowrap;gap:.5rem}header nav{order:0;width:auto;margin-left:auto}.cta{margin:0;order:0}
+  .home main{padding-block:.3rem .5rem}.home h1{font-size:1.1rem;margin-bottom:8px}.home main>p{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* palette roles: red = go, manila = selected, teal = scans and focus, deep = dark surfaces */
+html,#bed{background:var(--cream)}
+.cta{background:var(--red);border-color:var(--ink);color:var(--cream)}.cta:hover{background:var(--ink)}.cta[aria-current]{background:var(--ink);color:var(--cream)}
+header nav a[aria-current]{box-shadow:inset 0 -4px var(--red)}
+.tags a[aria-current]{background:var(--ink);color:var(--cream)}
+.map{background:var(--deep)}
+.map a{background:var(--deep);border-color:var(--teal);color:var(--cream)}
+.map span{background:var(--manila);color:var(--ink);border-color:var(--manila)}.map span.root{background:var(--red);border-color:var(--red);color:var(--cream);z-index:1}
+.map a:hover,.map a:focus-visible{background:var(--manila);color:var(--ink);z-index:2}
+.map line{stroke:color-mix(in srgb,var(--sage) 45%,transparent);transition:stroke .2s}.map line.lit{stroke:var(--red);stroke-width:2.5}
+@media(max-width:360px){.tags a{padding:0 .2rem;font-size:.72rem}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
+<div id="bed" aria-hidden="true"><img class="spine" src="./scan/spine.webp" alt=""><img class="gel" src="./scan/gel.webp" alt=""><img class="film fh" src="./scan/film-hand.webp" alt=""><img class="film ff" src="./scan/film-flower.webp" alt=""><img class="retina" src="./scan/retina.webp" alt=""><img class="teeth" src="./scan/teeth.webp" alt=""><img class="sonar" src="./scan/sonar.webp" alt=""><img class="diffraction" src="./scan/diffraction.webp" alt=""><img class="brain" src="./scan/slice.webp" alt=""><img class="hand" src="./scan/hand.webp" alt=""><img class="flower" src="./scan/flower.webp" alt=""><canvas></canvas><i class="t1"></i><i class="t2"></i></div>
+<header><a class="brand" href="#">THE STRANGE INDEX</a><nav aria-label="Main"><a href="#map">Web map</a><a href="#search">Search</a><a href="#saved">Reading list</a></nav><a class="cta" href="#trending">Trending research</a></header>
+<main id="main"></main><footer id="foot" hidden></footer>
+<script type="module">
+const D={Humanities:["Philosophy","Psychology","History","Literature","Sociology","Political Science","Linguistics"],Sciences:["Computer Science","Artificial Intelligence","Machine Learning","Robotics","Mathematics","Physics","Biology","Neuroscience","Biotechnology","Quantum Computing","Engineering","Astronomy","Medicine","Cybersecurity","Emerging Technologies"],Economics:["Economics","Finance","Game Theory","Business","Markets","Economic History"]};
+const DIV={Humanities:"h",Sciences:"s",Economics:"e"},NAMES=Object.keys(D);
+const $=id=>document.getElementById(id),main=$("main");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async u=>{const r=await fetch(u),d=await r.json();if(!r.ok)throw Error(d.error);return d};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return []}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let saved=load("saved"),seen=load("seen"),shown=[],turn=0,drawer=-1,from=["#trending","Trending research"],stage,pull=()=>{};
+const cache=new Map(),spot={};
+const link=u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">Original source</a>`:"";
+const saveLabel=on=>!on?"Save":location.hash==="#saved"?"Remove":"Saved ✓";
+const actions=(p,full)=>`<div class="acts"><button class="sum" data-sum="${esc(p.id)}">Summarise with Gemini</button><button class="back" data-save="${esc(p.id)}">${saveLabel(saved.some(x=>x.id===p.id))}</button>${full?link(p.link):""}</div><div class="out" aria-live="polite"></div>`;
+const meta=p=>[p.date,p.type==="preprint"?"Preprint":"",p.cites!=null?`${+p.cites} citation${+p.cites===1?"":"s"}`:""].filter(Boolean).map(esc).join(", ");
+const row=p=>`<li><article class="paper"><h4><a href="#p/${esc(p.id)}">${esc(p.title)}</a></h4><div class="meta">${esc(p.authors)}<br>${meta(p)}</div><p>${esc(p.short)}</p>${actions(p)}</article></li>`;
+const section=(t,a,note="")=>a.length?`<h3${note?` title="${note}"`:""}>${t}</h3><ul class="list">${a.map(row).join("")}</ul>`:"";
+// One breadcrumb pattern on every internal page
+const crumbs=(...mid)=>`<nav class="crumbs" aria-label="Breadcrumb"><a href="#">Cabinet</a>${mid.map(m=>`<span aria-hidden="true">/</span>${m}`).join("")}</nav>`;
+const searchForm=v=>`<form class="bar" role="search" id="f"><input id="term" aria-label="Search all research" placeholder="Topic, method or question" value="${esc(v)}" required><button class="back">Search</button></form>`;
+const wireSearch=()=>$("f").onsubmit=e=>{e.preventDefault();location.hash="s/"+encodeURIComponent($("term").value.trim())};
+function sections(){
+  const days=+$("days").value,key=$("sort").value,min=days?new Date(Date.now()-days*864e5).toISOString().slice(0,10):"";
+  const a=shown.filter(p=>p.date>=min),used=new Set(),by=(k,x=a)=>{const r=[...x].filter(p=>!used.has(p.id)).sort((m,n)=>k==="date"?n.date.localeCompare(m.date):(n[k]??-1)-(m[k]??-1)).slice(0,key?30:4);r.forEach(p=>used.add(p.id));return r};
+  $("list").innerHTML=(key?section("Sorted results",by(key)):
+    section("Breakthrough watch",by("potential",a.filter(p=>p.potential!=null)),"Ranked by an AI estimate made from abstracts only")+section("Trending / popular",by("cites",a.filter(p=>p.cites)))+section("Emerging signals",by("momentum",a.filter(p=>p.potential>=55&&p.cites<10)))+section("Latest publications",by("date")));
+  if(!a.length)$("list").textContent="No papers found for these filters.";
+}
+async function listing(title,query,term){
+  const me=turn,at=location.hash,d0=NAMES.findIndex(n=>D[n].includes(title)),field=d0>=0&&at.startsWith("#c/");
+  const trail=field?[`<a href="#" data-drawer="${d0}">${NAMES[d0]} drawer</a>`,`<span>${esc(title)}</span>`]:[`<span>${term!=null?"Search results":"Trending research"}</span>`];
+  const tags=[["All","#trending"],...NAMES.map(n=>[n,"#t/"+DIV[n]])];
+  main.innerHTML=`${crumbs(...trail)}<h2>${esc(title)}</h2>${term!=null?searchForm(term):field?"":`<div class="tags">${tags.map(([n,h])=>`<a href="${h}"${(at||"#trending")===h?' aria-current="page"':""}>${n}</a>`).join("")}</div>`}<div class="bar"><select id="days" aria-label="Publication date"><option value="0">Past year</option><option value="90">Past 90 days</option><option value="30">Past 30 days</option></select><select id="sort" aria-label="Sort"><option value="">Grouped</option><option value="date">Newest first</option><option value="cites">Most cited</option><option value="momentum">Fastest rising</option><option value="potential">Breakthrough potential</option></select></div><div id="list" aria-live="polite">Retrieving files. This can take a minute.</div>`;
+  if(term!=null)wireSearch();
+  from=[at||"#trending",title];
+  $("days").onchange=$("sort").onchange=sections;
+  try{const d=cache.get(query)||await api("/api/papers?"+(query||"all=1"));cache.set(query,d);if(me!==turn)return;shown=d;sections();scrollTo(0,spot[at]||0)}
+  catch(e){if(me!==turn)return;$("list").innerHTML=`<p>Couldn't retrieve files: ${esc(e.message)}</p><button class="back" data-retry>Try again</button>`}
+}
+async function dossier(id){
+  const me=turn,trail=()=>crumbs(`<a href="${esc(from[0])}">${esc(from[1])}</a>`,"<span>Paper</span>");
+  main.innerHTML=trail()+"<p>Preparing the dossier…</p>";
+  try{
+    const d=await api("/api/summary?id="+encodeURIComponent(id));if(me!==turn)return;
+    const p={...d,id,short:d.abstract.slice(0,180)+"…",momentum:shown.find(x=>x.id===id)?.momentum};shown=[p,...shown.filter(x=>x.id!==id)];
+    seen=[{id,title:d.title},...seen.filter(x=>x.id!==id)].slice(0,10);keep("seen",seen);document.title=d.title+" | The Strange Index";
+    main.innerHTML=`${trail()}<article class="paper"><h2>${esc(d.title)}</h2><p>${esc(d.authors)}</p><p class="meta">${[d.place,d.date,d.category,d.type==="preprint"?"Preprint, not peer reviewed":""].filter(Boolean).map(esc).join(", ")}</p>${actions(p,true)}<h3>Original abstract</h3><p class="prose">${esc(d.abstract)}</p>${d.related.length?`<h3>Related research</h3>${d.related.map(r=>`<p><a href="#p/${esc(r.id)}">${esc(r.title)}</a></p>`).join("")}`:""}</article>`;
+  }catch(e){if(me===turn)main.innerHTML=`${trail()}<p>Couldn't load this paper: ${esc(e.message)}</p><button class="back" data-retry>Try again</button>`}
+}
+// Web map: every field, wired to its division
+function webmap(){
+  const narrow=innerWidth<700,W=narrow?360:1100,nodes=[],wires=[];let H=860;
+  const node=(x,y,html)=>nodes.push({x,y,html})-1;
+  const wire=(a,b,d=-1)=>wires.push({a,b,d});
+  const field=(n,i,k,hub,x,y)=>{const me=node(x,y,`<a data-n="${wires.length}" href="#c/${encodeURIComponent(n)}"><small>${(i+1)*100+k+1}</small>${n}</a>`);wire(hub,me,i)};
+  if(narrow){
+    let y=40;H=40+NAMES.reduce((t,n)=>t+90+Math.ceil(D[n].length/2)*56,0);
+    NAMES.forEach((name,i)=>{const hub=node(180,y,`<span>${name}</span>`);D[name].forEach((n,k)=>field(n,i,k,hub,k%2?268:92,y+62+Math.floor(k/2)*56));y+=90+Math.ceil(D[name].length/2)*56});
+  }else{
+    const spec=[[268,220,165,160],[765,430,270,365],[265,660,170,140]],order={Humanities:0,Sciences:1,Economics:2},centre=node(455,435,"<span class='root'>Index</span>");
+    NAMES.forEach((name,i)=>{const [cx,cy,rx,ry]=spec[order[name]],hub=node(cx,cy,`<span>${name}</span>`),len=D[name].length;wire(centre,hub,i);
+      D[name].forEach((n,k)=>{const a=k/len*Math.PI*2-Math.PI/2+.2,f=len>10&&(k%2||k===len-1)?.72:1;field(n,i,k,hub,cx+Math.cos(a)*rx*f,cy+Math.sin(a)*ry*f)})});
+  }
+  main.innerHTML=`${crumbs("<span>Web map</span>")}<h2>Web map</h2><div class="map" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${wires.map(({a,b})=>`<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}"/>`).join("")}</svg>${nodes.map(n=>n.html).join("")}</div>`;
+  const map=main.querySelector(".map"),lines=[...map.querySelectorAll("line")];
+  map.querySelectorAll("a,span").forEach((el,i)=>{el.style.left=nodes[i].x/W*100+"%";el.style.top=nodes[i].y/H*100+"%"});
+  // pointing at a field lights its whole route back to the index
+  const light=e=>{const a=e.target.closest("a[data-n]"),own=a&&wires[+a.dataset.n];
+    lines.forEach((l,i)=>l.classList.toggle("lit",!!own&&(wires[i]===own||wires[i].b===own.a)))};
+  map.onpointerover=light;map.onfocusin=light;map.onpointerleave=map.onfocusout=()=>light({target:map});
+}
+matchMedia("(max-width:699.98px)").onchange=()=>{if(location.hash==="#map")webmap()};
+// Background web maps: drifting survey nodes drawn once per resize
+function weave(){
+  const c=document.querySelector("#bed canvas"),w=c.width=innerWidth,h=c.height=innerHeight,q=c.getContext("2d");
+  let s=19;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  q.strokeStyle="#b3261e2e";q.lineWidth=1;for(const y of [.19,.205,.83])q.strokeRect(-1,Math.round(h*y)+.5,w+2,0);for(const x of [.06,.94])q.strokeRect(Math.round(w*x)+.5,-1,0,h+2);
+  for(const [cx,cy,R] of [[.1,.75,.2],[.9,.18,.19],[.87,.82,.17],[.16,.1,.13]]){
+    const size=Math.max(w,h)*R,pts=Array.from({length:14},()=>[cx*w+(rnd()-.5)*size*2,cy*h+(rnd()-.5)*size*1.6]);
+    q.strokeStyle="#11111138";q.fillStyle="#11111173";q.font="10px Courier Prime,monospace";
+    pts.forEach((p,i)=>{[...pts].sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1])).slice(1,3).forEach(n=>{q.beginPath();q.moveTo(...p);q.lineTo(...n);q.stroke()});
+      if(i%3===0){const bw=30+rnd()*60,bh=16+rnd()*30;q.strokeRect(p[0],p[1],bw,bh);q.fillText((rnd()*9000).toFixed(3),p[0]+3,p[1]-4)}
+      q.beginPath();q.arc(...p,2.5,0,7);q.stroke()});
+    q.beginPath();q.arc(cx*w,cy*h,size*.8,0,7);q.strokeStyle="#1111111f";q.stroke();
+  }
+}
+addEventListener("resize",weave);weave();
+function reading(){
+  from=["#saved","Reading list"];
+  const recent=seen.length?`<h3>Recently opened</h3>${seen.map(p=>`<p><a href="#p/${esc(p.id)}">${esc(p.title)}</a></p>`).join("")}`:"";
+  main.innerHTML=`${crumbs("<span>Reading list</span>")}<h2>Reading list</h2>${saved.length?`<input id="find" aria-label="Search saved papers" placeholder="Search saved papers or collections"><ul class="list" id="mine"></ul>`:`<p>Nothing saved yet. Press Save on any paper and it appears here.</p><p><a href="#trending">Browse trending research</a></p>`}${recent}`;
+  if(!saved.length)return;
+  const draw=()=>{const q=$("find").value.toLowerCase();$("mine").innerHTML=saved.filter(p=>(p.title+(p.box||"")).toLowerCase().includes(q)).map(p=>row(p)+`<li class="filed"><input type="text" data-box="${esc(p.id)}" value="${esc(p.box)}" placeholder="Add to a collection" aria-label="Collection"><label><input type="checkbox" data-read="${esc(p.id)}" ${p.read?"checked":""}> Read</label></li>`).join("")||"<li>No saved paper matches.</li>"};
+  $("find").oninput=draw;draw();
+}
+async function summarise(b){
+  const out=b.closest(".paper").querySelector(".out");b.disabled=true;out.textContent="Gemini is reading the abstract…";
+  try{
+    const d=await api("/api/summary?ai=1&id="+encodeURIComponent(b.dataset.sum));if(d.aiError)throw Error(d.aiError);
+    const part=(h,t)=>t?`<h4>${h}</h4><p>${esc(t)}</p>`:"";
+    out.innerHTML=`<div class="prose">${part("Quick read",d.quick)}${part("In simple words",d.beginner)}<details><summary>Deep dive</summary>${part("The problem",d.problem)}${part("Method and findings",d.deep)}${part("Why it matters",d.significance)}${part("Possible uses",d.uses)}${part("Limits",d.limits)}</details><small>Written by Gemini from the abstract only.</small></div>`;b.hidden=true;
+  }catch(e){out.textContent="Couldn't summarise. "+e.message;b.disabled=false}
+}
+main.onclick=e=>{const g=e.target.closest("[data-sum]");if(g)return summarise(g);if(e.target.closest("[data-retry]"))return route();const d=e.target.closest("[data-drawer]");if(d)drawer=+d.dataset.drawer;const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save,had=saved.some(p=>p.id===id);saved=had?saved.filter(p=>p.id!==id):[...saved,shown.find(p=>p.id===id)].filter(Boolean);keep("saved",saved);b.textContent=saveLabel(!had);if(location.hash==="#saved")reading()};
+main.onchange=e=>{const t=e.target,p=saved.find(x=>x.id===(t.dataset.box||t.dataset.read));if(!p)return;if(t.dataset.box)p.box=t.value;else p.read=t.checked;keep("saved",saved)};
+
+function show(i){
+  const desk=main.querySelector(".desk"),pick=desk.querySelector(".pick"),held=pick.contains(document.activeElement);
+  drawer=i;pull(i);$("shut").hidden=i<0;desk.classList.toggle("open",i>=0);
+  $("hint").textContent=i<0?"Choose a drawer":"Choose a file";
+  $("shut").textContent=i<0?"":"✕ Close "+NAMES[i];
+  $("fields").innerHTML=i<0?"":D[NAMES[i]].map(n=>`<a href="#c/${encodeURIComponent(n)}">${n}</a>`).join("");
+  if(held&&i>=0)$("fields").querySelector("a").focus();
+}
+function home(){
+  main.innerHTML=`<h1>THE STRANGE INDEX</h1><p>An archive of things humanity has tried to understand.</p><div class="desk"><div id="scene"></div><button id="shut" hidden></button><p class="hint" id="hint" aria-live="polite"></p><div class="pick">${NAMES.map((n,i)=>`<button data-d="${i}">Open ${n}</button>`).join("")}<span id="fields" style="display:contents"></span></div></div>`;
+  main.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>show(+b.dataset.d));
+  $("shut").onclick=()=>show(-1);
+  if(stage){$("scene").replaceWith(stage);show(drawer);return}
+  stage=$("scene");show(drawer);
+  import("./cabinet.js").then(m=>{pull=m.cabinet(stage,NAMES,NAMES.map(n=>D[n]),i=>show(i),n=>location.hash="c/"+encodeURIComponent(n));pull(drawer)}).catch(()=>{stage.textContent="";main.querySelector(".pick").classList.add("on")});
+}
+onkeydown=e=>{if(e.key==="Escape"&&!location.hash.slice(1)&&drawer>=0)show(-1)};
+const ABOUT="Papers and citation counts come from OpenAlex. Momentum is citations per month since publication. Breakthrough potential and summaries are AI estimates made from abstracts only, so check the original. Each list is a small keyword sample from the past year, not a full survey.";
+$("foot").innerHTML=`<b>THE STRANGE INDEX</b><p>An archive of things humanity has tried to understand.</p><p><a href="#">Cabinet</a><a href="#trending">Trending research</a><a href="#map">Web map</a><a href="#search">Search</a><a href="#saved">Reading list</a></p><p>${NAMES.map(n=>`<a href="#t/${DIV[n]}">${n}</a>`).join("")}</p><p><a href="#about">About, methodology and sources</a></p><p>© 2026 The Strange Index · Archive edition 4 · File remains open.</p>`;
+// the site name and "Cabinet" links always return to a closed cabinet
+addEventListener("click",e=>{if(e.target.closest('a[href="#"]:not([data-drawer])'))drawer=-1});
+function route(){
+  turn++;const h=location.hash.slice(1),k=h.slice(0,2);let v="";try{v=decodeURIComponent(h.slice(2))}catch{}
+  document.body.className=h?"":"home";$("foot").hidden=!h;scrollTo(0,0);
+  main.className=h==="map"?"map-page":"";document.title="The Strange Index";
+  const here=k==="t/"||h==="trending"?"#trending":h==="map"?"#map":k==="s/"||h==="search"?"#search":k==="p/"||k==="c/"?"":"#"+h;
+  document.querySelectorAll("header a:not(.brand)").forEach(a=>a.getAttribute("href")===here?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(!h)home();else if(h==="trending")listing("Trending research");
+  else if(k==="t/")listing("Trending in "+(NAMES.find(n=>DIV[n]===v)||""),"div="+encodeURIComponent(v));
+  else if(k==="c/")listing(v,"q="+encodeURIComponent(v));
+  else if(k==="s/")listing(`Results for “${v}”`,"q="+encodeURIComponent(v),v);
+  else if(k==="p/")dossier(v);else if(h==="saved")reading();else if(h==="map")webmap();
+  else if(h==="search"){main.innerHTML=crumbs("<span>Search</span>")+"<h2>Search all research</h2>"+searchForm("");wireSearch();$("term").focus()}
+  else main.innerHTML=`${crumbs("<span>About</span>")}<h2>About the project</h2><p class="prose">${ABOUT}</p>`;
+}
+onhashchange=e=>{spot[new URL(e.oldURL).hash]=scrollY;route()};route();
+</script></body></html>
